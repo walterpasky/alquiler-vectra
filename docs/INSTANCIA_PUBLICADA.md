@@ -39,14 +39,14 @@ Se pueden cambiar desde la app: **Cuenta → Cambiar contraseña**. Para pedir a
 - **Variables de Actions** (Settings → Secrets and variables → Actions → Variables): `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (publishable key).
 - **Base path**: el workflow arma `/alquiler-vectra/` automáticamente a partir del nombre del repo (`VITE_BASE_PATH`); no hace falta configurarlo.
 - **Pages**: Settings → Pages → Source: **GitHub Actions** (habilitado por API con `build_type: workflow`).
-- Último run verificado: https://github.com/walterpasky/alquiler-vectra/actions/runs/52200521816 — **success**.
+- Run de publicación verificado: https://github.com/walterpasky/alquiler-vectra/actions/runs/52200521816 — **success**. Los commits posteriores de documentación también quedaron en verde.
 - Un push a `main` vuelve a construir y publicar automáticamente. No hace falta instalar nada localmente.
 
 ## Verificaciones contra producción real
 
 - `scripts/supabase-smoke.mjs` (REST con la publishable key): anónimo denegado; login de `walter` y `jonathan` OK; datos sembrados OK; el conductor NO puede insertar/actualizar/eliminar (RLS) — incluidos `payments`, `weeks` y `uf_rates`.
 - `scripts/real-supabase-check.mjs` contra **la URL pública de GitHub Pages**: login real de ambos, pago de semana 6 por $407.400, **Realtime** propagó el pago al navegador móvil del conductor sin recargar, borrado del pago, Realtime propagó la vuelta a pendiente, y permisos de solo lectura del conductor. **0 errores/warnings de consola.** La base quedó restaurada.
-- Capturas de esa prueba: `screenshots/real-01-owner-overview.png` y `screenshots/real-02-driver-week6-paid-realtime.png` (no subidas al repo).
+- Capturas de esa prueba: [`docs/img/inicio-publicado.png`](img/inicio-publicado.png) y [`docs/img/conductor-mobile-publicado.png`](img/conductor-mobile-publicado.png) (copias también en `screenshots/`, ignorado por git).
 
 ## Archivos locales sensibles (NO están en el repo)
 
