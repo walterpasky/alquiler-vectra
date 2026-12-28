@@ -12,7 +12,7 @@ Hecha para usarse desde la computadora y desde el celular. El dueño administra;
 
 ## Vistas
 
-![Inicio del dueño en escritorio](docs/img/inicio-dueno-desktop.png)
+![Inicio del dueño en escritorio — app publicada](docs/img/inicio-publicado.png)
 
 | Semanas (escritorio) | Detalle de semana |
 |---|---|
@@ -23,6 +23,8 @@ Hecha para usarse desde la computadora y desde el celular. El dueño administra;
 | ![Inicio móvil](docs/img/inicio-dueno-mobile.png) | ![Semanas móvil](docs/img/semanas-mobile.png) | ![Semana móvil](docs/img/semana5-mobile.png) |
 
 Más capturas: login, tarifas, análisis, pagos, modal de pago y vista del conductor en [`docs/img/`](docs/img/).
+
+![Conductor en celular: la semana 6 se paga y se actualiza en vivo por Realtime](docs/img/conductor-mobile-publicado.png)
 
 ---
 

@@ -25,7 +25,7 @@ Cubren:
 10. Sobrepago enorme → todas las semanas pagas y crédito a favor > $40 M (sin interés adicional).
 11. `formatARS` / parseo y `todayISO`.
 
-También se ejecutó `pnpm typecheck` (TypeScript 7.1.2) sin errores y `pnpm build` correctamente (Vite 8.4.6; bundle aprox. 368 KB JS / 57 KB CSS + fuentes; gzip ≈ 112 KB JS).
+También se ejecutó `pnpm typecheck` (TypeScript 7.1.2) sin errores y `pnpm build` correctamente (Vite 8.4.6). Bundle de producción con Supabase: 594 KB JS (gzip 169 KB) / 57 KB CSS (gzip 14 KB) + fuentes.
 
 ## 2. E2E funcional (dueño + conductor) — OK
 
