@@ -8,6 +8,8 @@ Objetivo: dejar la app accesible desde internet (HTTPS) en tu computadora y en t
 
 Tiempo estimado: 10–15 minutos. Somos dos usuarios: **dueño** (`walter`) y **conductor** (`jonathan`).
 
+> **✅ Ya aplicada (27/12/2026).** La instancia actual está publicada en **https://walterpasky.github.io/alquiler-vectra/** (repo `walterpasky/alquiler-vectra`, proyecto Supabase `zlntmipnmqxtemavhwat`). No hace falta repetir estos pasos para usar la app. Esta guía queda como documentación para recrearla o entender la configuración; ver también [INSTANCIA_PUBLICADA.md](INSTANCIA_PUBLICADA.md).
+
 ---
 
 ## Antes de empezar

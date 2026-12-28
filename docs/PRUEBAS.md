@@ -66,12 +66,39 @@ Scripts: `scripts/visual-cdp-check.mjs` (capturas finales) y `scripts/visual-che
 
 > Nota: en las capturas `fullPage` la barra de navegación inferior fija aparece a la altura del viewport (es el comportamiento normal de `position: fixed` en una captura de página completa); en el dispositivo queda siempre abajo al hacer scroll.
 
-## 4. Lo que NO se pudo probar todavía (depende de credenciales)
+## 4. Supabase real, RLS, Realtime y publicación — TODO OK (27/12/2026)
 
-- **Supabase real**: aplicar `01_schema.sql` + `02_seed.sql`, login con usuarios Auth reales, políticas RLS en vivo y Realtime entre dos dispositivos. El código y el esquema están listos, pero falta crear el proyecto/otorgar acceso. En cuanto se configuren, se debe ejecutar el smoke test de la [Guía de despliegue](GUIA_DESPLIEGUE.md) (paso 4).
-- **GitHub Pages**: el workflow está escrito y valida el lockfile localmente, pero falta subir el repo y activar Pages.
-- **Prueba de RLS**: conviene iniciar sesión como `jonathan` y comprobar que no ve controles; además, desde la consola del navegador (o PostgREST) un `insert` del conductor debe devolver error de RLS. No es posible ejecutarlo sin el proyecto real.
-- Scraping automático de UF/BNA (no implementado a propósito) y notificaciones email/WhatsApp (fuera de alcance v1).
+Proyecto Supabase `alquiler-vectra` (ref `zlntmipnmqxtemavhwat`) creado; `01_schema.sql` + `02_seed.sql` aplicados con `scripts/apply-sql.mjs`; usuarios creados con `scripts/provision-users.mjs` (`walter` owner, `jonathan` driver). La app se publicó en **https://walterpasky.github.io/alquiler-vectra/** (repo `walterpasky/alquiler-vectra`, workflow run 52200521816 → success). Detalle operativo en [INSTANCIA_PUBLICADA.md](INSTANCIA_PUBLICADA.md).
+
+### 4.1 Smoke real de datos y RLS (`scripts/supabase-smoke.mjs`) — OK
+
+- Anónimo: `select` a `weeks` y `contracts` → error `42501` / sin datos. **RLS bloquea lectura pública.**
+- Login real de `walter` y de `jonathan` (email sintético `usuario@alquiler.local`): OK.
+- Datos leídos: 1 contrato, 52 semanas, 5 pagos, 1 UF, 1 tasa, 2 perfiles; cuota 1 = 193.468; cuotas 6 y 27 = 150.000; semana 28 = 0; pago del 26/11 = 450.868.
+- Conductor (`profiles.role = driver`): lee `weeks`; **INSERT** de pago → `42501`; UPDATE de `weeks` (`tolls`) → 0 filas afectadas; UPDATE de `uf_rates` → 0 filas; DELETE de pago → 0 filas. El dueño confirma luego que `tolls` semana 6 sigue en 0, UF sigue 2340 y el pago de noviembre sigue existiendo.
+
+### 4.2 Navegador real contra la URL pública (`scripts/real-supabase-check.mjs`) — OK
+
+Se ejecutó con Chrome headless en dos contextos independientes (equivalente a dos dispositivos) contra **https://walterpasky.github.io/alquiler-vectra/**:
+
+1. Login real del dueño → “Hola, Walter.”; sin banner de demo; hero Semana 6 · $407.400.
+2. Login real del conductor en otro contexto → Semana 6 “Todavía no vence”.
+3. Dueño registra pago real de $407.400 → semana 6 **Pagada en fecha**; próximo vencimiento pasa a Semana 7 (falta UF).
+4. **Realtime**: el conductor ve “Pagada en fecha” **sin recargar** en su propio navegador.
+5. Dueño elimina el pago → vuelven los 5 pagos originales → el conductor ve “Todavía no vence” en vivo.
+6. Conductor: sin botón Registrar pago, sin edición de semana, `/tarifas` redirige al inicio.
+
+Resultado: todo OK, **0 errores/warnings de consola**. Capturas: `screenshots/real-01-owner-overview.png`, `screenshots/real-02-driver-week6-paid-realtime.png`.
+
+### 4.3 Estado final de la base tras las pruebas
+
+`payments = 5`, `weeks = 52`, `week6.tolls = 0`, `UF = 2340`, `profiles = 2`, `auth.users = 2`. Los pagos son exactamente los cinco iniciales ($450.868, $429.765, $417.887, $425.891, $419.082). No quedaron datos de prueba.
+
+### 4.4 Qué queda fuera de la verificación (por alcance)
+
+- Scraping automático de UF/BNA (no implementado a propósito: carga manual con vigencia).
+- Notificaciones email/WhatsApp, comprobantes adjuntos.
+- Renovación, rescisión, siniestros y actas (fuera de v1).
 
 ## 5. Cómo reproducir
 

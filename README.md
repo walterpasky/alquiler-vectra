@@ -4,7 +4,9 @@ Aplicación web responsive para administrar el contrato de alquiler del **Chevro
 
 Hecha para usarse desde la computadora y desde el celular. El dueño administra; el conductor consulta el mismo estado en tiempo real y no puede modificar nada.
 
-> **Estado:** v1.0 funcional, con datos iniciales de la planilla (semanas 1–5 pagas) y verificada de punta a punta en modo demostración. La publicación en internet está preparada: ver [Guía de despliegue](docs/GUIA_DESPLIEGUE.md).
+> **🌐 En línea:** **https://walterpasky.github.io/alquiler-vectra/** · [Código en GitHub](https://github.com/walterpasky/alquiler-vectra)
+>
+> **Estado:** v1.0 publicada y verificada de punta a punta contra Supabase real (login, RLS, Realtime y la URL pública). Ver [Instancia publicada](docs/INSTANCIA_PUBLICADA.md).
 
 ---
 
@@ -135,10 +137,12 @@ El detalle completo —fórmulas, interpretación, casos borde, discrepancias co
 
 ## Conectar Supabase y publicar en internet
 
-Dos caminos:
+✅ **Ya está publicado** (ver [Instancia publicada](docs/INSTANCIA_PUBLICADA.md)): proyecto Supabase `alquiler-vectra` + repo `walterpasky/alquiler-vectra` + GitHub Pages. La guía paso a paso queda por si necesitás recrearlo o entender la configuración:
 
-1. **Hacés vos los clics** (recomendado para no compartir claves): seguí [docs/GUIA_DESPLIEGUE.md](docs/GUIA_DESPLIEGUE.md). Son unos 10 minutos: crear proyecto Supabase, ejecutar dos archivos SQL, crear los dos usuarios y activar GitHub Pages.
-2. **Te lo dejo automatizado**: se pueden aplicar los SQL con `scripts/apply-sql.mjs` (cadena Postgres) y crear los usuarios con `scripts/provision-users.mjs` (service role key). Las claves nunca van al repo ni al frontend.
+1. **Hacés vos los clics**: seguí [docs/GUIA_DESPLIEGUE.md](docs/GUIA_DESPLIEGUE.md). Son unos 10 minutos: crear proyecto Supabase, ejecutar dos archivos SQL, crear los dos usuarios y activar GitHub Pages.
+2. **Automatizado**: se pueden aplicar los SQL con `scripts/apply-sql.mjs` (cadena Postgres), crear los usuarios con `scripts/provision-users.mjs` (service role key) y publicar con `scripts/deploy-github.mjs` (PAT temporal). Las claves nunca van al repo ni al frontend.
+
+> Esta máquina no tiene git instalado; el deploy se hizo por la API de GitHub. Para cambios futuros alcanza con un `git push` desde otro equipo o volver a correr el script de publicación con un token nuevo.
 
 Variables de entorno (`.env.example`):
 
@@ -173,6 +177,7 @@ Scripts de administración (se corren localmente, **no** en el sitio):
 
 - **12 tests unitarios** del motor (`pnpm test`): reproducen exactamente las semanas 1–5 de `AlquilerContrato`, UF por bimestre, interés por días, tasa por vigencia, pagos parciales/FIFO, prepago, crédito a favor y todas las alertas contractuales.
 - **E2E en Chrome headless sobre la demo**: alta y baja de pago, semana pagada, agregar y quitar UF de enero, repercusión en la semana 7, edición de peajes y permisos de solo lectura del conductor. Todo OK, 0 errores/warnings de consola.
+- **Supabase real**: smoke de RLS (anónimo denegado; dueño lee; conductor no puede escribir) y prueba de navegador contra la URL pública (login real, pago de semana 6, Realtime en dos contextos, borrado y restauración) — todo OK.
 - **Capturas reales** de login, inicio, semanas, detalle, tarifas, análisis, pagos, cuenta, modal y vistas móviles 390×844 sin desborde horizontal.
 
 Ver **[docs/PRUEBAS.md](docs/PRUEBAS.md)** y las imágenes en `docs/img/`.
@@ -185,6 +190,7 @@ Ver **[docs/PRUEBAS.md](docs/PRUEBAS.md)** y las imágenes en `docs/img/`.
 - Las tasas (UF y mora) se cargan **manualmente**, con historial de vigencia. No hay scraping automático del sitio del BNA/ARBA: es una fuente que puede cambiar y preferimos fecha + valor explícito.
 - No incluye subida de comprobantes ni notificaciones por email/WhatsApp; las alertas son in-app.
 - Renovación/terminación del contrato, acta de entrega y siniestros no se gestionan en esta v1.
-- Pendiente inmediato para operar: crear el proyecto Supabase real, cargar la UF de enero (y siguientes) y la tasa que corresponda; luego publicar.
+- **Próximo paso operativo:** entrar como dueño a https://walterpasky.github.io/alquiler-vectra/ → **Tarifas → Agregar UF** y cargar la UF de **enero–febrero 2027** (fecha 01/01/2027). Hoy las semanas 7+ están “A confirmar”. Revisar la tasa de mora cuando cambie.
+- **Credenciales:** usuario `walter` (dueño) y `jonathan` (conductor). Las contraseñas no están en el repo: en este equipo están en `..\_secrets\credenciales-app.json`. Se cambian desde la app (Cuenta). La instancia y los archivos sensibles están inventariados en [Instancia publicada](docs/INSTANCIA_PUBLICADA.md).
 
 — Desarrollado con DeepSeek Harness · Diciembre 2026
