@@ -94,7 +94,16 @@ Resultado: todo OK, **0 errores/warnings de consola**. Capturas: `screenshots/re
 
 `payments = 5`, `weeks = 52`, `week6.tolls = 0`, `UF = 2340`, `profiles = 2`, `auth.users = 2`. Los pagos son exactamente los cinco iniciales ($450.868, $429.765, $417.887, $425.891, $419.082). No quedaron datos de prueba.
 
-### 4.4 Qué queda fuera de la verificación (por alcance)
+### 4.4 Endurecimiento de seguridad (28/12/2026)
+
+Al revisar la configuración se detectó que `disable_signup` estaba en `false` y que las políticas de `SELECT` usaban `authenticated using (true)`: una cuenta creada por registro público (sin `profiles`) podría haber leído todo el contrato, aunque no escribirlo. Se corrigió en dos capas:
+
+1. **RLS por membresía**: nueva función `public.is_member()` (security definer) que exige una fila en `profiles` con rol `owner` o `driver`. Todas las políticas de lectura de `contracts`, `uf_rates`, `interest_rates`, `weeks` y `payments` pasaron a `using (public.is_member())`; `profiles` quedó en “propio o dueño”. Las políticas viejas `*_select_authenticated` fueron eliminadas. Se reaplicó `01_schema.sql` y el smoke completo volvió a pasar (23 checks).
+2. **Registro público desactivado** en Supabase (Authentication → Sign In / Providers → User Signups): la API `/auth/v1/settings` confirma `disable_signup: true` y `anonymous_users: false`. La sesión del dueño/conductor existente sigue funcionando.
+
+**Prueba de intruso (`scripts/rls-nonmember-test.mjs`) — OK**: se creó un usuario de Auth sin `profiles`, se inició sesión con la clave pública y se consultaron las 6 tablas → **0 filas** en todas; `insert` de pago → rechazado 42501; `update` de semana → 0 filas. El usuario temporal fue eliminado (quedan 2 usuarios Auth). 
+
+### 4.5 Qué queda fuera de la verificación (por alcance)
 
 - Scraping automático de UF/BNA (no implementado a propósito: carga manual con vigencia).
 - Notificaciones email/WhatsApp, comprobantes adjuntos.

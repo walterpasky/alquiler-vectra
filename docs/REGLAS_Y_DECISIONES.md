@@ -159,7 +159,7 @@ Ejemplo de la vida real: pagar $407.400 el 27/12 cubre la semana 6 (vence 31/12)
 | `weeks` | `week_no` unique, `start_date` unique, `end_date`, `debt_installment`, `tolls`, `extra_charges`, `discounts`, `notes` | `end_date = start_date + 6`; hasta 104 semanas. Seed: 52. |
 | `payments` | `payment_date`, `amount`, `method`, `reference`, `notes`, `created_by`, `created_at` | Monto > 0. Sin FK a semana: la imputación es calculada. |
 
-**RLS** (activado en todas): `SELECT` para cualquier autenticado; `INSERT/UPDATE/DELETE` sólo si `public.is_owner()` (función security definer que mira `profiles.role = 'owner'`). El conductor no tiene ninguna política de escritura. Los permisos se otorgan sólo al rol `authenticated`. `anon` no lee nada.
+**RLS** (activado en todas): `SELECT` sólo para un usuario autenticado que además tenga fila autorizada en `profiles` (`public.is_member()` → rol `owner` o `driver`). `profiles` se lee propio (o todo si es dueño). `INSERT/UPDATE/DELETE` sólo si `public.is_owner()` (función security definer que mira `profiles.role = 'owner'`). El conductor no tiene ninguna política de escritura. Los permisos se otorgan sólo al rol `authenticated`. `anon` no lee nada. El registro público de Auth está desactivado (`disable_signup = true`); así una cuenta sin perfil tampoco ve datos.
 
 Triggers `set_updated_at` en `contracts`, `weeks`, `payments`. Realtime: publicación `supabase_realtime` con las 5 tablas.
 

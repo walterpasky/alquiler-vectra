@@ -45,6 +45,7 @@ Se pueden cambiar desde la app: **Cuenta → Cambiar contraseña**. Para pedir a
 ## Verificaciones contra producción real
 
 - `scripts/supabase-smoke.mjs` (REST con la publishable key): anónimo denegado; login de `walter` y `jonathan` OK; datos sembrados OK; el conductor NO puede insertar/actualizar/eliminar (RLS) — incluidos `payments`, `weeks` y `uf_rates`.
+- **Endurecimiento (28/12/2026):** `disable_signup = true` (registro público apagado, verificado con `/auth/v1/settings`); `anonymous_users = false`. Las políticas de lectura ahora exigen `public.is_member()` (perfil autorizado en `profiles`), no sólo estar autenticado. Se probó con un usuario de Auth sin perfil: 0 filas en las 6 tablas y escrituras rechazadas (`scripts/rls-nonmember-test.mjs`); el usuario de prueba fue eliminado.
 - `scripts/real-supabase-check.mjs` contra **la URL pública de GitHub Pages**: login real de ambos, pago de semana 6 por $407.400, **Realtime** propagó el pago al navegador móvil del conductor sin recargar, borrado del pago, Realtime propagó la vuelta a pendiente, y permisos de solo lectura del conductor. **0 errores/warnings de consola.** La base quedó restaurada.
 - Capturas de esa prueba: [`docs/img/inicio-publicado.png`](img/inicio-publicado.png) y [`docs/img/conductor-mobile-publicado.png`](img/conductor-mobile-publicado.png) (copias también en `screenshots/`, ignorado por git).
 

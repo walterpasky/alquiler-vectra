@@ -106,6 +106,27 @@ $$;
 revoke all on function public.is_owner() from public;
 grant execute on function public.is_owner() to authenticated, service_role;
 
+-- "Miembro autorizado": existe una fila en profiles con rol owner o driver.
+-- Se usa en TODAS las políticas de lectura para que una cuenta de Auth sin perfil
+-- (por ejemplo un registro público no deseado) no pueda leer ningún dato.
+create or replace function public.is_member()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.profiles p
+    where p.id = auth.uid()
+      and p.role in ('owner', 'driver')
+  );
+$$;
+
+revoke all on function public.is_member() from public;
+grant execute on function public.is_member() to authenticated, service_role;
+
 drop trigger if exists contracts_set_updated_at on public.contracts;
 create trigger contracts_set_updated_at
   before update on public.contracts
@@ -144,30 +165,37 @@ alter table public.interest_rates enable row level security;
 alter table public.weeks enable row level security;
 alter table public.payments enable row level security;
 
--- Lectura: cualquier usuario autenticado (dueño o conductor).
+-- Lectura: SOLO un usuario autenticado que tenga perfil autorizado (dueño o conductor).
+-- Si un usuario de Auth no tiene fila en profiles, RLS le deniega todo.
 drop policy if exists profiles_select_authenticated on public.profiles;
-create policy profiles_select_authenticated on public.profiles
-  for select to authenticated using (true);
+drop policy if exists profiles_select_member on public.profiles;
+create policy profiles_select_member on public.profiles
+  for select to authenticated using (public.is_owner() or id = auth.uid());
 
 drop policy if exists contracts_select_authenticated on public.contracts;
-create policy contracts_select_authenticated on public.contracts
-  for select to authenticated using (true);
+drop policy if exists contracts_select_member on public.contracts;
+create policy contracts_select_member on public.contracts
+  for select to authenticated using (public.is_member());
 
 drop policy if exists uf_rates_select_authenticated on public.uf_rates;
-create policy uf_rates_select_authenticated on public.uf_rates
-  for select to authenticated using (true);
+drop policy if exists uf_rates_select_member on public.uf_rates;
+create policy uf_rates_select_member on public.uf_rates
+  for select to authenticated using (public.is_member());
 
 drop policy if exists interest_rates_select_authenticated on public.interest_rates;
-create policy interest_rates_select_authenticated on public.interest_rates
-  for select to authenticated using (true);
+drop policy if exists interest_rates_select_member on public.interest_rates;
+create policy interest_rates_select_member on public.interest_rates
+  for select to authenticated using (public.is_member());
 
 drop policy if exists weeks_select_authenticated on public.weeks;
-create policy weeks_select_authenticated on public.weeks
-  for select to authenticated using (true);
+drop policy if exists weeks_select_member on public.weeks;
+create policy weeks_select_member on public.weeks
+  for select to authenticated using (public.is_member());
 
 drop policy if exists payments_select_authenticated on public.payments;
-create policy payments_select_authenticated on public.payments
-  for select to authenticated using (true);
+drop policy if exists payments_select_member on public.payments;
+create policy payments_select_member on public.payments
+  for select to authenticated using (public.is_member());
 
 -- Escritura: SOLO dueño (role = 'owner' en profiles).
 -- El conductor no tiene políticas de escritura: cualquier INSERT/UPDATE/DELETE

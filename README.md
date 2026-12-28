@@ -169,7 +169,7 @@ Scripts de administración (se corren localmente, **no** en el sitio):
 
 - La clave pública (`anon`/publishable) no da acceso por sí sola: **RLS** exige sesión autenticada. El conductor sólo tiene políticas de `SELECT`; cualquier escritura suya es rechazada por la base.
 - `service_role` / secret key: **sólo** local y fuera de git (`.env.provision.local` está ignorado). Nunca va al repo, a GitHub Actions ni al navegador.
-- El registro público de nuevos usuarios debe quedar desactivado; los dos usuarios se crean por Admin API o en el dashboard.
+- El registro público está **desactivado** (`disable_signup = true`, verificado por API el 28/12/2026); los dos usuarios se crean por Admin API o en el dashboard. Además, RLS exige `public.is_member()`: una cuenta de Auth sin fila en `profiles` no lee ningún dato (probado con un usuario intruso temporal).
 - Contraseñas: las maneja Supabase Auth (no se guardan en la app). Se cambian desde **Cuenta → Cambiar contraseña**.
 - La app no pide datos sensibles adicionales ni almacena documentos/siniestros.
 
