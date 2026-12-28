@@ -8,6 +8,8 @@ Hecha para usarse desde la computadora y desde el celular. El dueño administra;
 >
 > **Estado:** v1.0 publicada y verificada de punta a punta contra Supabase real (login, RLS, Realtime y la URL pública). Ver [Instancia publicada](docs/INSTANCIA_PUBLICADA.md).
 
+📄 **[Resumen de arquitectura, alcance, escalabilidad y roadmap](docs/RESUMEN_APP.md)**
+
 ---
 
 ## Vistas
