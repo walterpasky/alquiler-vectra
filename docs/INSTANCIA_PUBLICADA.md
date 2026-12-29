@@ -17,9 +17,9 @@ Podés abrir la app desde cualquier computadora o celular con internet. El repo 
 | Dueño (administrador) | `walter` | Walter Pascual |
 | Conductor (solo lectura) | `jonathan` | Jonathan Torrel |
 
-Las contraseñas se generaron aleatoriamente y **no están en el repositorio ni en esta guía**. En este equipo están en:
+Las contraseñas actuales son **frases-pase fáciles de recordar** (cuatro palabras comunes más un número, en minúsculas y separadas por guiones), generadas aleatoriamente. **No están en el repositorio ni en esta guía.** En este equipo están en:
 
-`C:\Users\Walter\OneDrive\Documentos\deepseek-harness\default-workspace\_secrets\credenciales-app.json`
+`C:\Users\Walter\OneDrive\Documentos\deepseek-harness\default-workspace\_secrets\credenciales-app.json` y en la versión de lectura fácil `C:\Users\Walter\OneDrive\Documentos\deepseek-harness\default-workspace\_secrets\credenciales-app.txt`.
 
 Se pueden cambiar desde la app: **Cuenta → Cambiar contraseña**. Para pedir acceso, el dueño entrega usuario y contraseña por un canal privado.
 
@@ -53,7 +53,7 @@ Se pueden cambiar desde la app: **Cuenta → Cambiar contraseña**. Para pedir a
 
 Están fuera del repositorio o en archivos ignorados por git. No los subas, no los pegues en mensajes ni en issues:
 
-- `..\_secrets\credenciales-app.json` — usuarios y contraseñas de la app.
+- `..\_secrets\credenciales-app.json` y `..\_secrets\credenciales-app.txt` — usuarios y contraseñas de la app (el `.txt` es la versión legible).
 - `..\_secrets\supabase-secret-key.txt` — secret key de Supabase (sólo administración).
 - `..\_secrets\supabase-db-password.txt` — contraseña de Postgres.
 - `..\_secrets\github-token.txt` — PAT clásico de GitHub con `repo, workflow`, creado para el deploy (expira ~26/01/2027). Se puede revocar en GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) cuando no se necesite más.
